@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>6th Grade: Cyber-Bot 12×12 Loop Compiler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+    input {
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="bg-emerald-50 min-h-screen font-sans text-slate-800">
+
+  <div id="app" class="max-w-5xl mx-auto p-3 md:p-6"></div>
+
+  <script>
+    // ==================== GOOGLE FORM CONNECTION (2 COLUMNS) ====================
+    const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeV9UY8q7MGy4hrPrz8S4guh5sr3gMSBWGj2oFe1a24Z3nEXA/formResponse";
+    const ENTRY_GRADE = "entry.698645312";
+    const ENTRY_STARS = "entry.463989325";
+
+    const REQUIRED_GRADE = 6;
+    const ACTIVITY_SLUG = "6-cyber-loop-arena";
+    const STATION_TITLE = "Cyber-Bot 12×12: Loop Compiler";
+    const CLASS_DIRECTORY = {
+      "6a6a": { classCode: "6a6a", className: "6th Grade A", formLabel: "6A", grade: 6 },
+      "6b6b": { classCode: "6b6b", className: "6th Grade B", formLabel: "6B", grade: 6 }
+    };
+    const ALLOWED_CODES = Object.keys(CLASS_DIRECTORY);
+
+    // ==================== IPAD / DESKTOP WEB AUDIO ENGINE ====================
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+      } catch (e) {}
+    }
+
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("touchstart", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio, { passive: true });
+
+    function playTone(type) {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "tap") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === "step") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(500, now + 0.08);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === "key") {
+          [660, 990].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(freq, now + idx * 0.06);
+            g.gain.setValueAtTime(0.24, now + idx * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.06 + 0.14);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.06);
+            o.stop(now + idx * 0.06 + 0.14);
+          });
+        } else if (type === "bonk") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.linearRampToValueAtTime(85, now + 0.3);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "star") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.28, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.22);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.22);
+          });
+        } else if (type === "gameover") {
+          [330, 293.66, 261.63, 196].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(freq, now + idx * 0.14);
+            g.gain.setValueAtTime(0.22, now + idx * 0.14);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.14 + 0.25);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.14);
+            o.stop(now + idx * 0.14 + 0.25);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ==================== SILENT GOOGLE FORM SUBMISSION (2 COLUMNS) ====================
+    let formSubmitted = false;
+
+    function submitResultToGoogleForm() {
+      if (formSubmitted || !session) return;
+
+      formSubmitted = true;
+      const classLabel = session.formLabel || (CLASS_DIRECTORY[session.classCode] && CLASS_DIRECTORY[session.classCode].formLabel) || "6A";
+      const formData = new URLSearchParams();
+      formData.append(ENTRY_GRADE, classLabel);
+      formData.append(ENTRY_STARS, String(botState.starsEarned));
+
+      fetch(GOOGLE_FORM_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString()
+      }).catch(err => console.error("Form sync error:", err));
+    }
+
+    // ==================== PER-STUDENT RUN & SESSION STATE (6A, 6B) ====================
+    function generateRunToken() {
+      return Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    let session = null;
+    try {
+      const saved = localStorage.getItem("csweek_g6_session");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Number(parsed.grade) === REQUIRED_GRADE && ALLOWED_CODES.includes(parsed.classCode)) {
+          const dirEntry = CLASS_DIRECTORY[parsed.classCode];
+          session = {
+            ...dirEntry,
+            sessionToken: parsed.sessionToken || generateRunToken()
+          };
+          localStorage.setItem("csweek_g6_session", JSON.stringify(session));
+        } else {
+          localStorage.removeItem("csweek_g6_session");
+        }
+      }
+    } catch (e) {}
+
+    function attemptStorageKey(code) {
+      return `csweek_${ACTIVITY_SLUG}_attempt_${String(code || "").toLowerCase()}`;
+    }
+
+    function loadClassAttempt(code) {
+      try {
+        return JSON.parse(localStorage.getItem(attemptStorageKey(code)) || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function persistAttempt() {
+      if (!session || !session.classCode) return;
+      try {
+        localStorage.setItem(attemptStorageKey(session.classCode), JSON.stringify({
+          sessionToken: session.sessionToken,
+          lives: botState.lives,
+          starsEarned: botState.starsEarned,
+          levelIdx: botState.levelIdx,
+          gameOver: botState.gameOver,
+          done: botState.done
+        }));
+      } catch (e) {}
+    }
+
+    function recordLevelStar(levelNum) {
+      if (levelNum > botState.starsEarned) {
+        botState.starsEarned = levelNum;
+        persistAttempt();
+      }
+    }
+
+    function switchClass() {
+      if (!formSubmitted && botState.starsEarned > 0) {
+        submitResultToGoogleForm();
+      }
+      persistAttempt();
+      try {
+        localStorage.removeItem("csweek_g6_session");
+      } catch (e) {}
+      session = null;
+      formSubmitted = false;
+      renderApp();
+    }
+
+    // ==================== 3 PROGRESSIVE 12x12 LOOP & KEYCARD MAZE LEVELS ====================
+    const OUTER_WALLS = [
+      [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],
+      [11,0],[11,1],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11],
+      [1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],
+      [1,11],[2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11],[9,11],[10,11]
+    ];
+
+    const MAZE_LEVELS = [
+      {
+        title: "Level 1 (Medium): Loop Compression Corridor",
+        hint: "Use the REPEAT multiplier (2x / 3x / 4x) to reach the 🔋 Battery in 8 command blocks or fewer!",
+        start: [1, 1],
+        goal: [9, 9],
+        keyPos: null,
+        gatePos: null,
+        maxBlocks: 8,
+        walls: [
+          ...OUTER_WALLS,
+          [2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7],
+          [1,9],[2,9],[3,9],[4,9],
+          [4,3],[4,4],[4,5],[4,6],[4,7],
+          [5,3],[6,3],[7,3],[8,3],
+          [6,5],[6,6],[6,7],[6,8],[6,9],[6,10],
+          [8,5],[8,6],[8,7],[8,8],[8,9]
+        ]
+      },
+      {
+        title: "Level 2 (Medium-Hard): Security Keycard Gate",
+        hint: "Collect the 🔑 Keycard first to unlock the 🚪 Cyber Gate, then reach the 🔋 Battery within 10 blocks!",
+        start: [10, 1],
+        goal: [2, 10],
+        keyPos: [2, 1],
+        gatePos: [2, 7],
+        maxBlocks: 10,
+        walls: [
+          ...OUTER_WALLS,
+          [1,6],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6],
+          [4,2],[4,3],[4,4],[4,5],
+          [6,1],[6,2],[6,3],[6,4],
+          [8,2],[8,3],[8,4],[8,5],
+          [4,8],[4,9],[4,10],
+          [6,7],[6,8],[6,9],
+          [8,8],[8,9],[8,10]
+        ]
+      },
+      {
+        title: "Level 3 (Boss Compiler): Mainframe Spiral Vault",
+        hint: "Grab the 🔑 Keycard in the lower vault to open the inner 🚪 Gate—max 12 loop blocks!",
+        start: [1, 1],
+        goal: [6, 5],
+        keyPos: [10, 9],
+        gatePos: [5, 4],
+        maxBlocks: 12,
+        walls: [
+          ...OUTER_WALLS,
+          [2,2],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,9],
+          [3,9],[4,9],[5,9],[6,9],[7,9],[8,9],[9,9],
+          [9,2],[9,3],[9,4],[9,5],[9,6],[9,7],[9,8],
+          [4,2],[5,2],[6,2],[7,2],[8,2],
+          [4,3],[4,4],[4,5],[4,6],[4,7],
+          [5,7],[6,7],[7,7],
+          [7,4],[7,5],[7,6],
+          [6,4]
+        ]
+      }
+    ];
+
+    const initialAttempt = session ? loadClassAttempt(session.classCode) : null;
+    if (session && initialAttempt && initialAttempt.sessionToken) {
+      session.sessionToken = initialAttempt.sessionToken;
+      try {
+        localStorage.setItem("csweek_g6_session", JSON.stringify(session));
+      } catch (e) {}
+    }
+
+    let botState = {
+      levelIdx: initialAttempt ? initialAttempt.levelIdx : 0,
+      lives: initialAttempt ? initialAttempt.lives : 3,
+      starsEarned: initialAttempt ? initialAttempt.starsEarned : 0,
+      pos: [1, 1],
+      hasKey: false,
+      repeatCount: 1,
+      queue: [],
+      running: false,
+      showingGuide: !initialAttempt,
+      feedback: null,
+      done: initialAttempt ? initialAttempt.done : false,
+      gameOver: initialAttempt ? initialAttempt.gameOver : false
+    };
+
+    function initLevel(idx) {
+      botState.levelIdx = idx;
+      botState.pos = [...MAZE_LEVELS[idx].start];
+      botState.hasKey = false;
+      botState.repeatCount = 1;
+      botState.queue = [];
+      botState.running = false;
+      botState.feedback = null;
+      persistAttempt();
+      renderMaze();
+    }
+
+    function beginFromGuide() {
+      playTone("tap");
+      botState.showingGuide = false;
+      initLevel(botState.levelIdx);
+    }
+
+    function openGuideModal() {
+      if (botState.running) return;
+      botState.showingGuide = true;
+      renderVisualGuide();
+    }
+
+    function setRepeatMultiplier(n) {
+      if (botState.running || botState.gameOver || botState.done) return;
+      playTone("tap");
+      botState.repeatCount = n;
+      renderMaze();
+    }
+
+    function addMove(dir) {
+      if (botState.running || botState.gameOver || botState.done) return;
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      if (botState.queue.length >= lvl.maxBlocks) {
+        playTone("bonk");
+        botState.feedback = {
+          ok: false,
+          text: `⚠️ Block limit reached (${lvl.maxBlocks} max)! Use REPEAT 2x/3x/4x to compress steps!`
+        };
+        renderMaze();
+        return;
+      }
+      playTone("tap");
+      botState.queue.push({ dir, count: botState.repeatCount });
+      botState.repeatCount = 1;
+      botState.feedback = null;
+      renderMaze();
+    }
+
+    function undoMove() {
+      if (botState.running || botState.queue.length === 0) return;
+      playTone("tap");
+      botState.queue.pop();
+      botState.feedback = null;
+      renderMaze();
+    }
+
+    function clearQueue() {
+      if (botState.running) return;
+      playTone("tap");
+      botState.queue = [];
+      botState.pos = [...MAZE_LEVELS[botState.levelIdx].start];
+      botState.hasKey = false;
+      botState.repeatCount = 1;
+      botState.feedback = null;
+      renderMaze();
+    }
+
+    function computePreviewCells() {
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      let r = lvl.start[0];
+      let c = lvl.start[1];
+      let keyCollected = false;
+      const visited = new Set();
+
+      for (const block of botState.queue) {
+        for (let step = 0; step < block.count; step++) {
+          if (block.dir === "UP") r--;
+          if (block.dir === "DOWN") r++;
+          if (block.dir === "LEFT") c--;
+          if (block.dir === "RIGHT") c++;
+          if (r < 0 || r > 11 || c < 0 || c > 11) return visited;
+          if (lvl.walls.some(w => w[0] === r && w[1] === c)) return visited;
+          if (lvl.keyPos && r === lvl.keyPos[0] && c === lvl.keyPos[1]) {
+            keyCollected = true;
+          }
+          if (lvl.gatePos && r === lvl.gatePos[0] && c === lvl.gatePos[1] && !keyCollected) {
+            return visited;
+          }
+          visited.add(`${r},${c}`);
+        }
+      }
+      return visited;
+    }
+
+    async function runProgram() {
+      if (botState.running || botState.queue.length === 0 || botState.gameOver || botState.done) return;
+      botState.running = true;
+      botState.feedback = null;
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      botState.pos = [...lvl.start];
+      botState.hasKey = false;
+      renderMaze();
+
+      const expandedSteps = [];
+      for (const block of botState.queue) {
+        for (let s = 0; s < block.count; s++) {
+          expandedSteps.push(block.dir);
+        }
+      }
+
+      for (let i = 0; i < expandedSteps.length; i++) {
+        await new Promise(r => setTimeout(r, 200));
+        const dir = expandedSteps[i];
+        let [r, c] = botState.pos;
+        if (dir === "UP") r--;
+        if (dir === "DOWN") r++;
+        if (dir === "LEFT") c--;
+        if (dir === "RIGHT") c++;
+
+        const hitWall = r < 0 || r > 11 || c < 0 || c > 11 || lvl.walls.some(w => w[0] === r && w[1] === c);
+        const hitLockedGate = lvl.gatePos && r === lvl.gatePos[0] && c === lvl.gatePos[1] && !botState.hasKey;
+
+        if (hitWall || hitLockedGate) {
+          botState.lives = Math.max(0, botState.lives - 1);
+          botState.running = false;
+          persistAttempt();
+
+          if (botState.lives <= 0) {
+            playTone("gameover");
+            botState.gameOver = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderMaze();
+            return;
+          }
+
+          playTone("bonk");
+          botState.feedback = {
+            ok: false,
+            text: hitLockedGate
+              ? `🚪 Locked Cyber Gate! Grab the 🔑 Keycard first! (-1 ❤️ | ${botState.lives} left)`
+              : `💥 Crashed into a firewall! (-1 ❤️ | ${botState.lives} ${botState.lives === 1 ? "life" : "lives"} left — Adjust your loops!)`
+          };
+          botState.pos = [...lvl.start];
+          botState.hasKey = false;
+          renderMaze();
+          return;
+        }
+
+        botState.pos = [r, c];
+        if (lvl.keyPos && r === lvl.keyPos[0] && c === lvl.keyPos[1] && !botState.hasKey) {
+          botState.hasKey = true;
+          playTone("key");
+        } else {
+          playTone("step");
+        }
+        renderMaze();
+
+        if (r === lvl.goal[0] && c === lvl.goal[1]) {
+          botState.running = false;
+          recordLevelStar(botState.levelIdx + 1);
+
+          if (botState.levelIdx < MAZE_LEVELS.length - 1) {
+            playTone("star");
+            botState.feedback = { ok: true, text: "⭐ Loop Compiled & Battery Reached! Star Earned! Loading next sector..." };
+            renderMaze();
+            setTimeout(() => initLevel(botState.levelIdx + 1), 1650);
+          } else {
+            playTone("star");
+            botState.done = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderMaze();
+          }
+          return;
+        }
+      }
+
+      botState.lives = Math.max(0, botState.lives - 1);
+      botState.running = false;
+      persistAttempt();
+
+      if (botState.lives <= 0) {
+        playTone("gameover");
+        botState.gameOver = true;
+        persistAttempt();
+        submitResultToGoogleForm();
+        renderMaze();
+        return;
+      }
+
+      playTone("bonk");
+      botState.feedback = {
+        ok: false,
+        text: `🔋 Stopped short of the battery! (-1 ❤️ | ${botState.lives} ${botState.lives === 1 ? "life" : "lives"} left — Increase repeat counts!)`
+      };
+      botState.pos = [...lvl.start];
+      botState.hasKey = false;
+      renderMaze();
+    }
+
+    function renderTopBar(showRulesBtn = false) {
+      const starIcons = [1, 2, 3].map(n =>
+        `<span class="text-xl md:text-2xl ${n <= botState.starsEarned ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} transition">⭐</span>`
+      ).join("");
+
+      const heartIcons = [1, 2, 3].map(n =>
+        `<span class="text-xl md:text-2xl transition">${n <= botState.lives ? '❤️' : '🖤'}</span>`
+      ).join("");
+
+      const rulesButton = showRulesBtn
+        ? `<button type="button" tabindex="-1" onclick="openGuideModal()" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg border border-emerald-300">❓ Rules</button>`
+        : "";
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm px-3 md:px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 border-2 border-emerald-200">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+              ${session.className}
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-0.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl" title="Lives Remaining">
+              ${heartIcons}
+            </div>
+            <div class="flex items-center gap-0.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl" title="Stars Earned">
+              ${starIcons}
+            </div>
+            ${rulesButton}
+            <button type="button" tabindex="-1" onclick="switchClass()" class="text-xs font-bold text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg border border-slate-200">
+              Exit
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVisualGuide() {
+      document.getElementById("app").innerHTML = `
+        ${renderTopBar(false)}
+        <div class="bg-white rounded-3xl shadow-xl p-5 md:p-7 border-4 border-emerald-500">
+          <div class="text-center mb-5">
+            <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
+              How To Play • 6th Grade Loop & Conditional Logic
+            </span>
+            <h1 class="text-2xl md:text-3xl font-black text-slate-800">🤖 ${STATION_TITLE}</h1>
+            <p class="text-slate-600 text-sm md:text-base font-medium mt-1">
+              Compress long paths using <strong>REPEAT Loops</strong> and unlock <strong>Security Keycard Gates</strong> across <strong>3 Arenas</strong>!
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-3 mb-4 text-center">
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">🔁 3x ➡️</div>
+              <div class="text-sm font-black text-emerald-950">1. Use REPEAT Multipliers</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Tap <strong>2x, 3x, or 4x</strong> BEFORE tapping an arrow to pack multiple steps into 1 single loop block!</p>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">🔑 ➡️ 🚪 ➡️ 🔋</div>
+              <div class="text-sm font-black text-amber-950">2. Grab Keycards First</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">In Levels 2 &amp; 3, route your robot over the <strong>🔑 Keycard</strong> to open the locked <strong>🚪 Cyber Gate</strong>!</p>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">❤️ ❤️ ❤️</div>
+              <div class="text-sm font-black text-rose-950">3. Guard Your 3 Hearts</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Hitting a wall, a locked gate, or stopping short costs <strong>1 Heart ❤️</strong>.</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="beginFromGuide()"
+            class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600">
+            START COMPILING! 🚀
+          </button>
+        </div>
+      `;
+    }
+
+    function renderLoginScreen() {
+      document.getElementById("app").innerHTML = `
+        <div class="min-h-[85vh] flex items-center justify-center">
+          <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-7 border-4 border-amber-400">
+            <div class="text-center mb-6">
+              <div class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                6th Grade A & B • Station 2
+              </div>
+              <div class="text-6xl mb-2">🤖</div>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
+              <p class="text-slate-600 text-sm font-medium mt-1">Program 12×12 arenas with <strong>REPEAT Loops & Keycards</strong> to earn up to <strong>3 Stars ⭐</strong>!</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+              <div>
+                <label class="block text-center text-sm font-bold text-slate-700 mb-2">
+                  Enter Your Class Code (6a6a or 6b6b)
+                </label>
+                <input id="classCodeInput" type="text" placeholder="6a6a" required
+                  class="w-full text-center text-3xl font-extrabold tracking-widest uppercase px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none" />
+              </div>
+
+              <div id="loginError" class="hidden bg-rose-100 text-rose-700 font-bold text-sm p-3 rounded-xl text-center"></div>
+
+              <button id="loginBtn" type="submit"
+                class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-900 font-extrabold text-xl py-4 rounded-2xl shadow-md">
+                Next: How to Play! ➡️
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("loginForm").onsubmit = (e) => {
+        e.preventDefault();
+        playTone("tap");
+        const code = document.getElementById("classCodeInput").value.trim().toLowerCase();
+        const errBox = document.getElementById("loginError");
+
+        if (!code) return;
+        const matchedClass = CLASS_DIRECTORY[code];
+        if (!matchedClass) {
+          playTone("bonk");
+          errBox.textContent = "Access denied! Only 6th Grade A (6a6a) and 6th Grade B (6b6b) can play.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const localSaved = loadClassAttempt(code);
+        if (localSaved && (localSaved.done || localSaved.gameOver)) {
+          playTone("bonk");
+          errBox.textContent = "You already finished Station 2! Your score has already been recorded.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        formSubmitted = false;
+        const runToken = (localSaved && localSaved.sessionToken)
+          ? localSaved.sessionToken
+          : generateRunToken();
+
+        session = {
+          ...matchedClass,
+          sessionToken: runToken
+        };
+        try {
+          localStorage.setItem("csweek_g6_session", JSON.stringify(session));
+        } catch (err) {}
+
+        if (localSaved) {
+          botState.levelIdx = localSaved.levelIdx;
+          botState.lives = localSaved.lives;
+          botState.starsEarned = localSaved.starsEarned;
+          botState.done = localSaved.done;
+          botState.gameOver = localSaved.gameOver;
+          botState.showingGuide = false;
+          renderApp();
+        } else {
+          botState.levelIdx = 0;
+          botState.lives = 3;
+          botState.starsEarned = 0;
+          botState.done = false;
+          botState.gameOver = false;
+          botState.showingGuide = true;
+          persistAttempt();
+          renderVisualGuide();
+        }
+      };
+    }
+
+    function renderMaze() {
+      const app = document.getElementById("app");
+
+      if (botState.gameOver) {
+        app.innerHTML = renderTopBar(false) + `
+          <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-rose-400 mt-4">
+            <div class="text-6xl mb-3">📱</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 2 Attempt Finished!</h2>
+            <p class="text-slate-600 font-medium mt-2">
+              You earned <strong>${botState.starsEarned} ${botState.starsEarned === 1 ? "star" : "stars"}</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>.
+            </p>
+            <div class="text-4xl my-5 tracking-widest">${"⭐".repeat(botState.starsEarned) || "🤖"}</div>
+            <div class="bg-amber-100 text-amber-950 font-extrabold p-5 rounded-2xl border-2 border-amber-400 text-base md:text-lg">
+              Your earned stars have been sent! Great job completing CS Week!
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (botState.done) {
+        app.innerHTML = renderTopBar(false) + `
+          <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-amber-400 mt-4">
+            <div class="text-6xl mb-3 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 2 Complete!</h2>
+            <p class="text-slate-600 font-medium mt-2">
+              You solved all three 12×12 loop arenas and earned <strong>3 stars</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>!
+            </p>
+            <div class="text-4xl my-5 tracking-widest">⭐⭐⭐</div>
+            <div class="bg-emerald-100 text-emerald-950 font-extrabold p-5 rounded-2xl border-2 border-emerald-400 text-base md:text-lg">
+              All 3 stars have been sent! Great job completing CS Week!
+            </div>
+          </div>`;
+        return;
+      }
+
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      const previewSet = !botState.running ? computePreviewCells() : new Set();
+
+      let gridHTML = "";
+      for (let r = 0; r < 12; r++) {
+        for (let c = 0; c < 12; c++) {
+          const isBot = botState.pos[0] === r && botState.pos[1] === c;
+          const isGoal = lvl.goal[0] === r && lvl.goal[1] === c;
+          const isKey = lvl.keyPos && lvl.keyPos[0] === r && lvl.keyPos[1] === c && !botState.hasKey;
+          const isGate = lvl.gatePos && lvl.gatePos[0] === r && lvl.gatePos[1] === c;
+          const isWall = lvl.walls.some(w => w[0] === r && w[1] === c);
+          const isPreview = previewSet.has(`${r},${c}`);
+
+          let cellClass = "bg-slate-800 border border-slate-700/80";
+          let content = "";
+
+          if (isWall) {
+            cellClass = "bg-rose-900/90 border border-rose-700";
+            content = `<span class="text-xs md:text-sm">🧱</span>`;
+          } else if (isBot) {
+            cellClass = "bg-amber-400 border-2 border-white shadow-md scale-105 z-10";
+            content = `<span class="text-sm md:text-lg">🤖</span>`;
+          } else if (isGoal) {
+            cellClass = "bg-emerald-400 border-2 border-white animate-pulse";
+            content = `<span class="text-sm md:text-lg">🔋</span>`;
+          } else if (isKey) {
+            cellClass = "bg-amber-500/30 border border-amber-300";
+            content = `<span class="text-xs md:text-base">🔑</span>`;
+          } else if (isGate) {
+            cellClass = botState.hasKey
+              ? "bg-emerald-500/25 border border-emerald-400"
+              : "bg-purple-700/80 border border-purple-300";
+            content = `<span class="text-xs md:text-base">${botState.hasKey ? "🔓" : "🚪"}</span>`;
+          } else if (isPreview) {
+            cellClass = "bg-emerald-900/60 border border-emerald-500/60";
+            content = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`;
+          }
+
+          gridHTML += `<div class="aspect-square rounded-md flex items-center justify-center ${cellClass} transition-all">${content}</div>`;
+        }
+      }
+
+      const arrowIcons = { UP: "⬆️", DOWN: "⬇️", LEFT: "⬅️", RIGHT: "➡️" };
+      const queueHTML = botState.queue.length === 0
+        ? `<span class="text-slate-400 text-xs md:text-sm italic">Select Repeat (1x–4x) and tap D-Pad arrows...</span>`
+        : botState.queue.map(b => `
+            <span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-md text-xs md:text-sm inline-flex items-center gap-0.5">
+              ${b.count > 1 ? `<span class="text-[11px] font-mono bg-slate-950 text-amber-300 px-1 rounded">${b.count}x</span>` : ""}${arrowIcons[b.dir]}
+            </span>`).join("");
+
+      const fbHTML = botState.feedback
+        ? `<div class="mt-3 p-3 rounded-xl text-center font-extrabold text-xs md:text-sm ${botState.feedback.ok ? "bg-emerald-100 text-emerald-900 border-2 border-emerald-400" : "bg-rose-100 text-rose-900 border-2 border-rose-400"}">${botState.feedback.text}</div>`
+        : "";
+
+      const repeatBtnsHTML = [1, 2, 3, 4].map(n => `
+        <button type="button" tabindex="-1" onclick="setRepeatMultiplier(${n})"
+          class="py-2 rounded-xl font-black text-xs md:text-sm border-2 transition ${
+            botState.repeatCount === n
+              ? "bg-amber-400 border-amber-600 text-slate-950 scale-105 shadow"
+              : "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200"
+          }">
+          ${n === 1 ? "1x Step" : `🔁 ${n}x`}
+        </button>
+      `).join("");
+
+      app.innerHTML = `
+        ${renderTopBar(true)}
+
+        <div class="bg-white rounded-2xl p-3.5 mb-3 shadow-sm border-2 border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg md:text-xl font-extrabold text-emerald-800">${lvl.title}</h1>
+            <p class="text-xs md:text-sm text-slate-600 font-medium">${lvl.hint}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${lvl.keyPos ? `<span class="px-2.5 py-1 rounded-xl text-xs font-black ${botState.hasKey ? "bg-emerald-100 text-emerald-800" : "bg-purple-100 text-purple-800"}">${botState.hasKey ? "🔑 Key Active" : "🔒 Need Key"}</span>` : ""}
+            <span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-xl text-xs md:text-sm">
+              Blocks: ${botState.queue.length} / ${lvl.maxBlocks}
+            </span>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-4 items-start">
+          <div class="md:col-span-7 bg-slate-950 p-3 md:p-4 rounded-3xl shadow-xl border-4 border-emerald-500">
+            <div class="grid grid-cols-12 gap-0.5 md:gap-1 max-w-[440px] mx-auto">
+              ${gridHTML}
+            </div>
+            ${fbHTML}
+          </div>
+
+          <div class="md:col-span-5 bg-white p-4 rounded-3xl shadow-lg border-2 border-emerald-200">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+              1. Choose Repeat Multiplier
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 mb-3">
+              ${repeatBtnsHTML}
+            </div>
+
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+              2. Tap D-Pad to Add Loop Block
+            </div>
+            <div class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto mb-3">
+              <div></div>
+              <button type="button" tabindex="-1" onclick="addMove('UP')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">⬆️</button>
+              <div></div>
+
+              <button type="button" tabindex="-1" onclick="addMove('LEFT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">⬅️</button>
+              <button type="button" tabindex="-1" onclick="undoMove()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-extrabold text-xs py-3 rounded-2xl shadow">↩️ UNDO</button>
+              <button type="button" tabindex="-1" onclick="addMove('RIGHT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">➡️</button>
+
+              <div></div>
+              <button type="button" tabindex="-1" onclick="addMove('DOWN')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">⬇️</button>
+              <div></div>
+            </div>
+
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+              3. Compiled Loop Queue
+            </div>
+            <div class="min-h-[64px] max-h-[110px] overflow-y-auto bg-slate-900 rounded-2xl p-2.5 flex flex-wrap gap-1.5 items-center mb-3">
+              ${queueHTML}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" tabindex="-1" onclick="runProgram()" class="bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 font-black text-base md:text-lg py-3.5 rounded-2xl shadow-md border-b-4 border-amber-600">
+                ▶️ RUN CODE
+              </button>
+              <button type="button" tabindex="-1" onclick="clearQueue()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-extrabold text-base py-3.5 rounded-2xl">
+                🗑️ Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== KEYBOARD SUPPORT FOR LAPTOPS & IPAD KEYBOARDS ====================
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+      if (botState.showingGuide && session && !botState.gameOver && !botState.done) {
+        if (e.code === "Space" || e.key === "Enter") {
+          e.preventDefault();
+          beginFromGuide();
+        }
+        return;
+      }
+
+      if (!session || botState.gameOver || botState.done || botState.running) return;
+
+      const multNum = ["1", "2", "3", "4"].indexOf(e.key);
+      if (multNum !== -1) {
+        e.preventDefault();
+        setRepeatMultiplier(multNum + 1);
+      } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        addMove("UP");
+      } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        addMove("DOWN");
+      } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        addMove("LEFT");
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        e.preventDefault();
+        addMove("RIGHT");
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        undoMove();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        runProgram();
+      }
+    });
+
+    function renderApp() {
+      if (!session) {
+        renderLoginScreen();
+      } else if (botState.gameOver || botState.done) {
+        renderMaze();
+      } else if (botState.showingGuide) {
+        renderVisualGuide();
+      } else {
+        initLevel(botState.levelIdx);
+      }
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
