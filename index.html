@@ -248,12 +248,13 @@
     const MAZE_LEVELS = [
       {
         title: "Level 1 (Medium): Loop Compression Corridor",
-        hint: "Use the REPEAT multiplier (2x / 3x / 4x) to reach the 🔋 Battery in 8 command blocks or fewer!",
+        hint: "Use 1x steps and 2x, 3x, 4x REPEAT loops to reach the 🔋 Battery in 8 blocks or fewer!",
         start: [1, 1],
         goal: [9, 9],
         keyPos: null,
         gatePos: null,
         maxBlocks: 8,
+        repeatOptions: [1, 2, 3, 4],
         walls: [
           ...OUTER_WALLS,
           [2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7],
@@ -266,12 +267,13 @@
       },
       {
         title: "Level 2 (Medium-Hard): Security Keycard Gate",
-        hint: "Collect the 🔑 Keycard first to unlock the 🚪 Cyber Gate, then reach the 🔋 Battery within 10 blocks!",
+        hint: "Collect the 🔑 Keycard first to unlock the 🚪 Cyber Gate, then reach the 🔋 Battery using up to 6x loops (max 10 blocks)!",
         start: [10, 1],
         goal: [2, 10],
         keyPos: [2, 1],
         gatePos: [2, 7],
         maxBlocks: 10,
+        repeatOptions: [1, 2, 3, 4, 5, 6],
         walls: [
           ...OUTER_WALLS,
           [1,6],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6],
@@ -285,12 +287,13 @@
       },
       {
         title: "Level 3 (Boss Compiler): Mainframe Spiral Vault",
-        hint: "Grab the 🔑 Keycard in the lower vault to open the inner 🚪 Gate—max 16 loop blocks!",
+        hint: "Combine 1x steps with 3x, 5x, 7x, and 9x loops to grab the 🔑 Keycard, open the 🚪 Gate, and reach the 🔋 Battery (18 movements max)!",
         start: [1, 1],
         goal: [6, 5],
         keyPos: [10, 9],
         gatePos: [5, 4],
-        maxBlocks: 16,
+        maxBlocks: 18,
+        repeatOptions: [1, 3, 5, 7, 9],
         walls: [
           ...OUTER_WALLS,
           [2,2],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,9],
@@ -354,6 +357,8 @@
 
     function setRepeatMultiplier(n) {
       if (botState.running || botState.gameOver || botState.done) return;
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      if (!lvl.repeatOptions.includes(n)) return;
       playTone("tap");
       botState.repeatCount = n;
       renderMaze();
@@ -364,9 +369,10 @@
       const lvl = MAZE_LEVELS[botState.levelIdx];
       if (botState.queue.length >= lvl.maxBlocks) {
         playTone("bonk");
+        const loopLabels = lvl.repeatOptions.filter(n => n > 1).map(n => `${n}x`).join(", ");
         botState.feedback = {
           ok: false,
-          text: `⚠️ Block limit reached (${lvl.maxBlocks} max)! Use REPEAT 2x/3x/4x to compress steps!`
+          text: `⚠️ Movement limit reached (${lvl.maxBlocks} max)! Use REPEAT ${loopLabels} to compress steps!`
         };
         renderMaze();
         return;
@@ -441,7 +447,7 @@
       }
 
       for (let i = 0; i < expandedSteps.length; i++) {
-        await new Promise(r => setTimeout(r, 200));
+        await new Promise(r => setTimeout(r, 175));
         const dir = expandedSteps[i];
         let [r, c] = botState.pos;
         if (dir === "UP") r--;
@@ -524,7 +530,7 @@
       playTone("bonk");
       botState.feedback = {
         ok: false,
-        text: `🔋 Stopped short of the battery! (-1 ❤️ | ${botState.lives} ${botState.lives === 1 ? "life" : "lives"} left — Increase repeat counts!)`
+        text: `🔋 Stopped short of the battery! (-1 ❤️ | ${botState.lives} ${botState.lives === 1 ? "life" : "lives"} left — Combine loops + 1x steps!)`
       };
       botState.pos = [...lvl.start];
       botState.hasKey = false;
@@ -583,9 +589,9 @@
 
           <div class="grid md:grid-cols-3 gap-3 mb-4 text-center">
             <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4">
-              <div class="text-3xl mb-1">🔁 3x ➡️</div>
-              <div class="text-sm font-black text-emerald-950">1. Use REPEAT Multipliers</div>
-              <p class="text-xs font-bold text-slate-600 mt-1">Tap <strong>2x, 3x, or 4x</strong> BEFORE tapping an arrow to pack multiple steps into 1 single loop block!</p>
+              <div class="text-3xl mb-1">🔁 3x • 5x • 7x • 9x</div>
+              <div class="text-sm font-black text-emerald-950">1. Combine Repeat Loops</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Tap a loop multiplier BEFORE tapping an arrow—Level 3 unlocks <strong>3x, 5x, 7x &amp; 9x</strong> loops with <strong>18 movements</strong>!</p>
             </div>
             <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4">
               <div class="text-3xl mb-1">🔑 ➡️ 🚪 ➡️ 🔋</div>
@@ -774,9 +780,10 @@
         }
       }
 
+      const loopLabels = lvl.repeatOptions.filter(n => n > 1).map(n => `${n}x`).join(", ");
       const arrowIcons = { UP: "⬆️", DOWN: "⬇️", LEFT: "⬅️", RIGHT: "➡️" };
       const queueHTML = botState.queue.length === 0
-        ? `<span class="text-slate-400 text-xs md:text-sm italic">Select Repeat (1x–4x) and tap D-Pad arrows...</span>`
+        ? `<span class="text-slate-400 text-xs md:text-sm italic">Select Repeat (1x, ${loopLabels}) and tap D-Pad arrows...</span>`
         : botState.queue.map(b => `
             <span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-md text-xs md:text-sm inline-flex items-center gap-0.5">
               ${b.count > 1 ? `<span class="text-[11px] font-mono bg-slate-950 text-amber-300 px-1 rounded">${b.count}x</span>` : ""}${arrowIcons[b.dir]}
@@ -786,9 +793,15 @@
         ? `<div class="mt-3 p-3 rounded-xl text-center font-extrabold text-xs md:text-sm ${botState.feedback.ok ? "bg-emerald-100 text-emerald-900 border-2 border-emerald-400" : "bg-rose-100 text-rose-900 border-2 border-rose-400"}">${botState.feedback.text}</div>`
         : "";
 
-      const repeatBtnsHTML = [1, 2, 3, 4].map(n => `
+      const gridColsClass = lvl.repeatOptions.length === 5
+        ? "grid-cols-5"
+        : lvl.repeatOptions.length === 4
+          ? "grid-cols-4"
+          : "grid-cols-3";
+
+      const repeatBtnsHTML = lvl.repeatOptions.map(n => `
         <button type="button" tabindex="-1" onclick="setRepeatMultiplier(${n})"
-          class="py-2 rounded-xl font-black text-xs md:text-sm border-2 transition ${
+          class="py-2 rounded-xl font-black text-xs border-2 transition ${
             botState.repeatCount === n
               ? "bg-amber-400 border-amber-600 text-slate-950 scale-105 shadow"
               : "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200"
@@ -808,7 +821,7 @@
           <div class="flex items-center gap-2">
             ${lvl.keyPos ? `<span class="px-2.5 py-1 rounded-xl text-xs font-black ${botState.hasKey ? "bg-emerald-100 text-emerald-800" : "bg-purple-100 text-purple-800"}">${botState.hasKey ? "🔑 Key Active" : "🔒 Need Key"}</span>` : ""}
             <span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-xl text-xs md:text-sm">
-              Blocks: ${botState.queue.length} / ${lvl.maxBlocks}
+              Movements: ${botState.queue.length} / ${lvl.maxBlocks}
             </span>
           </div>
         </div>
@@ -822,10 +835,15 @@
           </div>
 
           <div class="md:col-span-5 bg-white p-4 rounded-3xl shadow-lg border-2 border-emerald-200">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-              1. Choose Repeat Multiplier
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                1. Repeat Loop (${loopLabels})
+              </span>
+              <span class="text-xs font-black text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+                Active: ${botState.repeatCount}x
+              </span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 mb-3">
+            <div class="grid ${gridColsClass} gap-1.5 mb-3">
               ${repeatBtnsHTML}
             </div>
 
@@ -834,15 +852,15 @@
             </div>
             <div class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto mb-3">
               <div></div>
-              <button type="button" tabindex="-1" onclick="addMove('UP')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">⬆️</button>
+              <button type="button" tabindex="-1" onclick="addMove('UP')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-2.5 rounded-2xl shadow border-b-4 border-emerald-700">⬆️</button>
               <div></div>
 
-              <button type="button" tabindex="-1" onclick="addMove('LEFT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">⬅️</button>
-              <button type="button" tabindex="-1" onclick="undoMove()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-extrabold text-xs py-3 rounded-2xl shadow">↩️ UNDO</button>
-              <button type="button" tabindex="-1" onclick="addMove('RIGHT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">➡️</button>
+              <button type="button" tabindex="-1" onclick="addMove('LEFT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-2.5 rounded-2xl shadow border-b-4 border-emerald-700">⬅️</button>
+              <button type="button" tabindex="-1" onclick="undoMove()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-extrabold text-xs py-2.5 rounded-2xl shadow">↩️ UNDO</button>
+              <button type="button" tabindex="-1" onclick="addMove('RIGHT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-2.5 rounded-2xl shadow border-b-4 border-emerald-700">➡️</button>
 
               <div></div>
-              <button type="button" tabindex="-1" onclick="addMove('DOWN')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3 rounded-2xl shadow border-b-4 border-emerald-700">⬇️</button>
+              <button type="button" tabindex="-1" onclick="addMove('DOWN')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-2.5 rounded-2xl shadow border-b-4 border-emerald-700">⬇️</button>
               <div></div>
             </div>
 
@@ -880,10 +898,10 @@
 
       if (!session || botState.gameOver || botState.done || botState.running) return;
 
-      const multNum = ["1", "2", "3", "4"].indexOf(e.key);
-      if (multNum !== -1) {
+      const multMap = { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9 };
+      if (multMap[e.key] !== undefined) {
         e.preventDefault();
-        setRepeatMultiplier(multNum + 1);
+        setRepeatMultiplier(multMap[e.key]);
       } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
         e.preventDefault();
         addMove("UP");
